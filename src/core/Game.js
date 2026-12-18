@@ -18,10 +18,10 @@ export class Game {
     this.remaining = GAME_CONFIG.instance.durationSeconds;
     this.input = new InputManager();
     this.sceneManager = new SceneManager(mount);
+    this.world = new WorldGenerator(this.sceneManager.scene);
     this.player = new PlayerController(this.input, this.sceneManager.player, this.world);
     this.stats = new PlayerStats();
     this.inventory = new Inventory(24);
-    this.world = new WorldGenerator(this.sceneManager.scene);
     this.hud = new HUD(this.stats, this.inventory, this);
     this.structures = [];
     this.completed = Number(localStorage.getItem("survival-completed-instances") || 0);
