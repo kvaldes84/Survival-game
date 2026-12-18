@@ -19,6 +19,13 @@ export class WorldGenerator {
     this.isNight = false;
   }
 
+  heightAt(x, z) {
+    const wave = Math.sin((x + this.seed % 31) * 0.19) * 1.2 +
+      Math.cos((z - this.seed % 23) * 0.16) * 1.1;
+    const ridge = Math.sin((x + z) * 0.075) * 1.4;
+    return Math.max(1, Math.min(4, Math.floor(2 + wave * 0.35 + ridge * 0.25)));
+  }
+
   generate(seed = Math.floor(Math.random() * GAME_CONFIG.world.seedRange)) {
     this.clear();
     this.seed = seed >>> 0;
@@ -34,10 +41,7 @@ export class WorldGenerator {
     let count = 0;
     for (let x = 0; x < size; x++) {
       for (let z = 0; z < size; z++) {
-        const wave = Math.sin((x + this.seed % 31) * 0.19) * 1.2 +
-          Math.cos((z - this.seed % 23) * 0.16) * 1.1;
-        const ridge = Math.sin((x + z) * 0.075) * 1.4;
-        const height = Math.max(1, Math.min(4, Math.floor(2 + wave * 0.35 + ridge * 0.25)));
+        const height = this.heightAt(x - half, z - half);
         for (let y = 0; y < height; y++) {
           matrix.makeTranslation(x - half, y - 0.5, z - half);
           terrain.setMatrixAt(count, matrix);
@@ -67,14 +71,14 @@ export class WorldGenerator {
       const x = Math.floor(random() * (size - 8)) - half + 4;
       const z = Math.floor(random() * (size - 8)) - half + 4;
       if (Math.hypot(x, z) < 7) continue;
-      const y = 1.5 + Math.floor(random() * 2);
+      const groundY = this.heightAt(x, z) - 0.5;
       const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-      trunk.position.set(x, y + 1.5, z);
+      trunk.position.set(x, groundY + 1.7, z);
       trunk.castShadow = true;
       this.scene.add(trunk);
       this.generatedObjects.push(trunk);
       const crown = new THREE.Mesh(crownGeo, leafMats[Math.floor(random() * leafMats.length)]);
-      crown.position.set(x, y + 4, z);
+      crown.position.set(x, groundY + 4, z);
       crown.scale.set(0.8 + random() * 0.35, 0.9 + random() * 0.4, 0.8 + random() * 0.35);
       crown.castShadow = true;
       this.scene.add(crown);
@@ -94,7 +98,7 @@ export class WorldGenerator {
         if (Math.hypot(x, z) < 6) continue;
         const geo = new THREE.BoxGeometry(def.type === "stone" ? 1.15 : 0.9, def.type === "berry" ? 0.8 : 0.7, 0.9);
         const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: def.color, roughness: 1 }));
-        mesh.position.set(x, 0.6, z);
+        mesh.position.set(x, this.heightAt(x, z) - 0.05, z);
         mesh.castShadow = true;
         this.scene.add(mesh);
         this.generatedObjects.push(mesh);
