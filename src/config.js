@@ -1,7 +1,15 @@
 export const GAME_CONFIG = Object.freeze({
   title: "Survival",
-  renderer: { antialias: true, pixelRatioLimit: 1.75 },
-  world: { size: 500, groundSize: 500 },
-  player: { moveSpeed: 5, sprintMultiplier: 1.65 },
-  survival: { maxStat: 100, hungerDrainPerSecond: 0.015, thirstDrainPerSecond: 0.025 }
+  instance: { durationSeconds: 600 },
+  renderer: { antialias: true, pixelRatioLimit: 1.5 },
+  world: { size: 72, voxelSize: 1, seedRange: 2147483647 },
+  player: { moveSpeed: 5.2, sprintMultiplier: 1.55, interactionRange: 3.2 },
+  survival: {
+    maxStat: 100,
+    hungerDrainPerSecond: 0.012,
+    thirstDrainPerSecond: 0.02,
+    nightExposureDamagePerSecond: 0.22,
+    shelterProtectionRadius: 5,
+    fireProtectionRadius: 7
+  }
 });
