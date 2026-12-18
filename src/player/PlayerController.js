@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { GAME_CONFIG } from "../config.js";
 
 export class PlayerController {
-  constructor(input, scene) {
+  constructor(input, object) {
     this.input = input;
-    this.object = scene.children.find((child) => child.isMesh && child.geometry?.type === "CapsuleGeometry");
+    this.object = object;
     this.speed = GAME_CONFIG.player.moveSpeed;
     this.direction = new THREE.Vector3();
   }
@@ -17,9 +17,14 @@ export class PlayerController {
     this.direction.set(x, 0, z);
     if (this.direction.lengthSq() > 0) {
       this.direction.normalize();
+      const sprinting = this.input.isDown("shift") && this.input.isDown(" ");
       const sprint = this.input.isDown("shift") ? GAME_CONFIG.player.sprintMultiplier : 1;
       this.object.position.addScaledVector(this.direction, this.speed * sprint * delta);
+      this.object.rotation.y = Math.atan2(this.direction.x, this.direction.z);
     }
+    const edge = GAME_CONFIG.world.size / 2 - 2;
+    this.object.position.x = THREE.MathUtils.clamp(this.object.position.x, -edge, edge);
+    this.object.position.z = THREE.MathUtils.clamp(this.object.position.z, -edge, edge);
   }
   dispose() {}
 }
