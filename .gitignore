@@ -1,0 +1,14 @@
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies and build output (if introduced later)
+node_modules/
+dist/
+coverage/
+
+# Local development
+.env
+.env.*
