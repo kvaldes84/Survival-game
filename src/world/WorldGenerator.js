@@ -110,7 +110,9 @@ export class WorldGenerator {
       new THREE.BoxGeometry(13, 0.18, 9),
       new THREE.MeshStandardMaterial({ color: 0x315e68, roughness: 0.3, metalness: 0.05 })
     );
-    water.position.set(half * 0.55, 0.15, -half * 0.48);
+    const waterX = half * 0.55;
+    const waterZ = -half * 0.48;
+    water.position.set(waterX, this.heightAt(waterX, waterZ) - 1.09, waterZ);
     this.scene.add(water);
     this.generatedObjects.push(water);
     this.water = water;
