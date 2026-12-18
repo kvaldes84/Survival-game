@@ -14,6 +14,7 @@ export class WorldGenerator {
   constructor(scene) {
     this.scene = scene;
     this.resources = [];
+    this.generatedObjects = [];
     this.seed = 1;
     this.isNight = false;
   }
@@ -31,7 +32,6 @@ export class WorldGenerator {
     const matrix = new THREE.Matrix4();
     const color = new THREE.Color();
     let count = 0;
-
     for (let x = 0; x < size; x++) {
       for (let z = 0; z < size; z++) {
         const wave = Math.sin((x + this.seed % 31) * 0.19) * 1.2 +
@@ -53,7 +53,7 @@ export class WorldGenerator {
     if (terrain.instanceColor) terrain.instanceColor.needsUpdate = true;
     terrain.receiveShadow = true;
     this.scene.add(terrain);
-    this.terrain = terrain;
+    this.generatedObjects.push(terrain);
 
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x59402b, roughness: 1 });
     const leafMats = [
@@ -72,12 +72,14 @@ export class WorldGenerator {
       trunk.position.set(x, y + 1.5, z);
       trunk.castShadow = true;
       this.scene.add(trunk);
+      this.generatedObjects.push(trunk);
       const crown = new THREE.Mesh(crownGeo, leafMats[Math.floor(random() * leafMats.length)]);
       crown.position.set(x, y + 4, z);
       crown.scale.set(0.8 + random() * 0.35, 0.9 + random() * 0.4, 0.8 + random() * 0.35);
       crown.castShadow = true;
       this.scene.add(crown);
-      this.resources.push({ type: "tree", object: trunk, amount: 4, label: "fallen branches" });
+      this.generatedObjects.push(crown);
+      this.resources.push({ type: "tree", item: "wood", amount: 4, object: trunk, label: "wood" });
     }
 
     const resourceDefs = [
@@ -95,6 +97,7 @@ export class WorldGenerator {
         mesh.position.set(x, 0.6, z);
         mesh.castShadow = true;
         this.scene.add(mesh);
+        this.generatedObjects.push(mesh);
         this.resources.push({ type: def.type, item: def.item, amount: def.amount, object: mesh, label: def.item });
       }
     }
@@ -105,26 +108,20 @@ export class WorldGenerator {
     );
     water.position.set(half * 0.55, 0.15, -half * 0.48);
     this.scene.add(water);
+    this.generatedObjects.push(water);
     this.water = water;
     return { seed: this.seed, isNight: this.isNight, resources: this.resources };
   }
 
   clear() {
-    if (this.terrain) {
-      this.scene.remove(this.terrain);
-      this.terrain.geometry.dispose();
-      this.terrain.material.dispose();
+    for (const object of this.generatedObjects) {
+      this.scene.remove(object);
+      object.geometry?.dispose();
+      if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+      else object.material?.dispose();
     }
-    for (const child of [...this.scene.children]) {
-      if (child.userData.generatedWorld) {
-        this.scene.remove(child);
-        child.geometry?.dispose();
-        if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-        else child.material?.dispose();
-      }
-    }
-    for (const resource of this.resources) this.scene.remove(resource.object);
-    if (this.water) this.scene.remove(this.water);
+    this.generatedObjects = [];
     this.resources = [];
+    this.water = null;
   }
 }
