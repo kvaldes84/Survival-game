@@ -18,7 +18,7 @@ export class Game {
     this.remaining = GAME_CONFIG.instance.durationSeconds;
     this.input = new InputManager();
     this.sceneManager = new SceneManager(mount);
-    this.player = new PlayerController(this.input, this.sceneManager.player);
+    this.player = new PlayerController(this.input, this.sceneManager.player, this.world);
     this.stats = new PlayerStats();
     this.inventory = new Inventory(24);
     this.world = new WorldGenerator(this.sceneManager.scene);
@@ -143,9 +143,10 @@ export class Game {
 
   frame(now) {
     if (!this.running) return;
-    const delta = Math.min((now - this.lastTime) / 1000, 0.05);
+    const elapsed = Math.max(0, (now - this.lastTime) / 1000);
+    const delta = Math.min(elapsed, 0.05);
     this.lastTime = now;
-    this.remaining = Math.max(0, this.remaining - delta);
+    this.remaining = Math.max(0, this.remaining - elapsed);
     this.input.update();
     this.player.update(delta);
 
